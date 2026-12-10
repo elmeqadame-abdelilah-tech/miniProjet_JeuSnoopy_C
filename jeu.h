@@ -26,4 +26,7 @@ typedef struct {
 /* Commencer une nouvelle partie. */
 void jeu_nouvelle_partie(int numero);
 
+/* Reprendre une partie sauvegardée. */
+void jeu_reprendre_partie(Partie *p);
+
 #endif /* JEU_H */

@@ -74,12 +74,15 @@ void affichage_menu(int nbNiveaux)
     printf("Lancer un nouveau jeu a partir du niveau 1\n");
 
     ecrire(JAUNE, "     3. ");
-    printf("Lancer directement un niveau via son mot de passe\n");
+    printf("Charger une partie\n");
 
     ecrire(JAUNE, "     4. ");
-    printf("Scores\n");
+    printf("Lancer directement un niveau via son mot de passe\n");
 
     ecrire(JAUNE, "     5. ");
+    printf("Scores\n");
+
+    ecrire(JAUNE, "     6. ");
     printf("Quitter\n\n");
 
     ecrire(GRIS, "     ");
@@ -129,6 +132,7 @@ void affichage_regles(void)
     printf("     Fleches : deplacer Snoopy (sans ENTREE)\n");
     printf("     ESPACE  : casser le bloc devant Snoopy\n");
     printf("     P       : pause / reprise\n");
+    printf("     S       : sauvegarder la partie et revenir au menu\n");
     printf("     Q       : abandonner et revenir au menu\n\n");
 
     printf("  Chaque niveau dispose de 120 secondes.\n");
@@ -334,7 +338,7 @@ static void afficher_aide(void)
 
     console_curseur(MARGE_GAUCHE, LIGNE_MESSAGE + 3);
     ecrire(GRIS,
-           "Fleches : bouger   Espace : casser   P : pause   Q : quitter");
+           "Fleches : bouger   Espace : casser   P : pause   S : sauver   Q : quitter");
 
     console_effacer_fin_ligne();
 }

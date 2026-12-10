@@ -1,40 +1,35 @@
-# Version 4 — Score, mots de passe, menu et tableau des scores
+# Version 5 — Sauvegarde et chargement d'une partie
 
 ## Objectif
-Faire d'un « niveau jouable » un **jeu complet** : menu, règles, accès direct aux niveaux par mot de passe, score cumulé et classement persistant.
+Permettre d'interrompre une partie (touche **S**) et de la reprendre plus tard exactement dans le même état.
 
 ## Fonctionnalités ajoutées
-- **Menu principal** : règles, nouvelle partie, niveau par mot de passe, scores, quitter.
-- **Mots de passe** (insensibles à la casse) lus dans la 1ʳᵉ ligne des fichiers niveau : `MOTDEPASSE SNOOPY`... Le mot de passe du niveau suivant est donné à la fin d'un niveau.
-- **Score** : `temps restant (s) × 100`, additionné de niveau en niveau.
-- Écran « niveau terminé », écran de fin avec score, saisie du nom, enregistrement dans `scores.txt`, affichage du classement.
-- `Partie.score`, mot de passe affiché dans le titre.
+- Touche **S** : demande un nom de fichier, écrit la sauvegarde, revient au menu (nom vide = annuler).
+- Menu **3. Charger une partie** (les options suivantes se décalent : 4 mot de passe, 5 scores, 6 quitter).
+- La sauvegarde contient : niveau, vies, score, temps restant, position/direction de Snoopy, balles, chrono de la balle, grille restante (oiseaux déjà pris, blocs cassés), blocs déjà poussés.
 
-## Changements par rapport à la V3
+## Changements par rapport à la V4
 | Fichier | Ce qui change |
 |---|---|
-| `niveaux/*.txt` | **format** : ajout de la ligne d'en-tête `MOTDEPASSE ...` (les 10 lignes de grille sont inchangées) |
-| `niveau.*` | `lire_entete`, `niveau_lire_mot_de_passe`, `niveau_trouver_par_mot_de_passe`, `egales_sans_casse` |
-| `console.*` | + `console_lire_ligne()` (saisie de texte) |
-| **`scores.h/.c`** (nouveaux) | `scores_ajouter()` |
-| `affichage.*` | menu, titre ASCII, règles, scores, écran « niveau réussi », fin avec score |
-| `jeu.c` | score, `terminer_partie` (nom + enregistrement), `traiter_victoire` complet |
-| `main.c` | boucle de menu (`menu_mot_de_passe`) |
+| **`sauvegarde.h/.c`** (nouveaux) | `sauvegarde_ecrire`, `sauvegarde_lire` ; en-tête `SNOOPY_SAUVEGARDE_V1` |
+| `jeu.c/.h` | `demander_sauvegarde`, `FIN_SAUVEGARDE`, `jeu_reprendre_partie` ; `boucle_partie` est réutilisée telle quelle |
+| `main.c` | `menu_charger()` ; renumérotation du menu |
+| `config.h`, `affichage.c` | touche `S`, aide et règles |
 
 ## Concepts techniques et pourquoi
-- **Le mot de passe est une donnée du niveau** (dans son fichier) : ajouter un niveau ne demande aucune modification du code.
-- **Persistance texte** (`fopen "a"`, `fscanf`) : le plus simple pour un fichier de scores.
-- **Comparaison insensible à la casse** (`tolower`) sans dépendre d'une fonction non standard.
-- **Le menu devient le point d'entrée** : `jeu_nouvelle_partie()` rend la main au menu au lieu de quitter le programme.
-- **Entrée console en deux modes** : touches brutes pour jouer, `fgets` pour saisir du texte (curseur réaffiché temporairement).
+- **Format texte à mots-clés** (`VIES 3`, `GRILLE`...) : lisible et débogable à la main ; un en-tête de version identifie le format (il évoluera en V6).
+- **Sauvegarder l'état *courant*, pas le niveau d'origine** : on stocke la grille modifiée plutôt que de rejouer l'historique.
+- **Données dérivées recalculées** : `oiseauxRestants` est recompté à la lecture, le mot de passe est relu dans le fichier niveau → moins de données à garder cohérentes.
+- **Reprise = même boucle** : `jeu_reprendre_partie` appelle `boucle_partie` ; aucune logique de jeu dupliquée.
+- **Sauvegarde mise en pause** : pendant la saisie du nom, le temps ne s'écoule pas.
 
 ## Exemple
-Menu → `3` (mot de passe) → `woodstock` → niveau 2. Finir un niveau en ayant 100 s restantes : +10 000 points.
+En jeu : `S`, nom `ma_partie.sav`. Menu `3`, `ma_partie.sav` : Snoopy reprend à sa position.
 
 ## Limitations connues
-- ⚠ **`scores_ajouter` n'assainit pas le nom** : un nom avec espace (« Jean Dupont ») ou vide corrompt la lecture de `scores.txt` (format `nom score` lu avec `%s %ld`). Corrigé en **V7**.
-- Pas de sauvegarde de partie. Le menu est donc numéroté 1–5 (la V5 insère « Charger une partie » en 3).
-- Seulement 3 niveaux, une seule balle.
+- ⚠ La lecture ne vérifie que la syntaxe et le nombre de balles (protection mémoire). Valeurs incohérentes (vies ≤ 0, niveau hors plage, positions hors plateau) acceptées : **corrigé en V7**.
+- Le chrono du bloc clignotant n'existe pas encore (V6).
+- Même limitation de nom dans `scores.txt` que la V4.
 
 ## Compiler, exécuter, tester
 

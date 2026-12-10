@@ -9,10 +9,12 @@
 #include "jeu.h"
 #include "console.h"
 #include "affichage.h"
+#include "sauvegarde.h"
 #include "scores.h"
 typedef enum {
     FIN_VICTOIRE,
     FIN_MORT,
+    FIN_SAUVEGARDE,
     FIN_ABANDON
 } FinNiveau;
 /* --------------------------------------------------------- Fonctions de base */
@@ -170,6 +172,39 @@ int jeu_preparer_niveau(Partie *p, int numero)
     return 1;
 }
 
+/* --------------------------------------------------------- Sauvegarde */
+
+/* Demander le nom du fichier et sauvegarder la partie. */
+static int demander_sauvegarde(Partie *p)
+{
+    char nom[TAILLE_CHEMIN];
+
+    affichage_message(
+        "Nom du fichier de sauvegarde (vide = annuler) : ", JAUNE
+    );
+
+    console_lire_ligne(nom, sizeof nom);
+
+    if (nom[0] == '\0')
+        return 0;
+
+    if (!sauvegarde_ecrire(p, nom)) {
+        affichage_message(
+            "Impossible d'ecrire ce fichier ! (touche pour continuer)",
+            ROUGE_CLAIR
+        );
+        console_attendre_touche();
+        return 0;
+    }
+
+    affichage_message(
+        "Partie sauvegardee. Retour au menu...", VERT_CLAIR
+    );
+    console_pause_ms(1200);
+
+    return 1;
+}
+
 /* --------------------------------------------------------- Gestion clavier */
 
 /* Traiter une touche.
@@ -181,6 +216,21 @@ static int traiter_touche(Partie *p, int touche,
 
     if (touche == TOUCHE_PAUSE) {
         p->enPause = !p->enPause;
+    }
+
+    else if (touche == TOUCHE_SAUVER) {
+        int pauseAvant = p->enPause;
+
+        p->enPause = 1;
+        affichage_plateau(p);
+
+        if (demander_sauvegarde(p)) {
+            *fin = FIN_SAUVEGARDE;
+            return 1;
+        }
+
+        p->enPause = pauseAvant;
+        console_effacer();
     }
 
     else if (touche == TOUCHE_QUITTER || touche == TOUCHE_ECHAP) {
@@ -411,7 +461,7 @@ static void boucle_partie(Partie *p)
     for (;;) {
         FinNiveau fin = jouer_niveau(p);
 
-        if (fin == FIN_ABANDON)
+        if (fin == FIN_SAUVEGARDE || fin == FIN_ABANDON)
             return;
 
         if (fin == FIN_MORT) {
@@ -450,4 +500,10 @@ void jeu_nouvelle_partie(int numero)
     }
 
     boucle_partie(&p);
+}
+
+/* Reprendre une partie sauvegardée. */
+void jeu_reprendre_partie(Partie *p)
+{
+    boucle_partie(p);
 }

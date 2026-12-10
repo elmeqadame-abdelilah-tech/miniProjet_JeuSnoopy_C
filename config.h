@@ -52,6 +52,7 @@ enum {
 /* Les flèches du clavier sont gérées dans console.c (TOUCHE_HAUT, ...)      */
 #define TOUCHE_CASSER     ' '     /* barre espace                           */
 #define TOUCHE_PAUSE        'p'
+#define TOUCHE_SAUVER       's'
 #define TOUCHE_QUITTER      'q'
 
 /* --------------------------------------------- Couleurs (codes Windows) */
