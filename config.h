@@ -66,34 +66,34 @@ enum Couleur {
     BLANC = 15
 };
 
-#define COUL_TEXTE          GRIS_CLAIR
-#define COUL_TITRE          JAUNE
-#define COUL_VIDE           GRIS
-#define COUL_CASSABLE       MARRON
-#define COUL_FLECHE         CYAN_CLAIR
-#define COUL_PIEGE          ROUGE_CLAIR
-#define COUL_INVINCIBLE     BLANC
-#define COUL_CLIGNOTANT     MAGENTA_CLAIR
-#define COUL_CLIGNO_CACHE   GRIS
-#define COUL_POUSSABLE      VERT_CLAIR
-#define COUL_POUSSE         VERT        /* bloc poussable déjà utilisé        */
-#define COUL_SNOOPY         BLANC
-#define COUL_BALLE          ROUGE_CLAIR
-#define COUL_OISEAU         JAUNE
+#define COUL_TEXTE          CYAN_CLAIR
+#define COUL_TITRE          MAGENTA_CLAIR
+#define COUL_VIDE           BLEU
+#define COUL_CASSABLE       CYAN
+#define COUL_FLECHE         JAUNE
+#define COUL_PIEGE          ROUGE
+#define COUL_INVINCIBLE     GRIS
+#define COUL_CLIGNOTANT     VERT
+#define COUL_CLIGNO_CACHE   BLEU
+#define COUL_POUSSABLE      MARRON
+#define COUL_POUSSE         GRIS        /* bloc poussable déjà utilisé        */
+#define COUL_SNOOPY         VERT_CLAIR
+#define COUL_BALLE          MAGENTA_CLAIR
+#define COUL_OISEAU         BLANC
 
 /* ------------------------------------------------ Caractères d'affichage */
 /* Caractères Unicode encodés en UTF-8 */
-#define SYM_VIDE          "·"
-#define SYM_CASSABLE      "♠"
-#define SYM_FLECHE        "→"
-#define SYM_PIEGE         "♣"
-#define SYM_INVINCIBLE    "☼"
-#define SYM_CLIGNOTANT    "◘"
-#define SYM_CLIGNO_CACHE  "░"
-#define SYM_POUSSABLE     "▬"
-#define SYM_SNOOPY        "☺"
-#define SYM_BALLE         "♂"
-#define SYM_OISEAU        "♫"
-#define SYM_COEUR         "♥"
+#define SYM_VIDE          "∙"
+#define SYM_CASSABLE      "▒"
+#define SYM_FLECHE        "►"
+#define SYM_PIEGE         "▼"
+#define SYM_INVINCIBLE    "█"
+#define SYM_CLIGNOTANT    "▓"
+#define SYM_CLIGNO_CACHE  "▫"
+#define SYM_POUSSABLE     "■"
+#define SYM_SNOOPY        "☻"
+#define SYM_BALLE         "○"
+#define SYM_OISEAU        "♪"
+#define SYM_COEUR         "♦"
 
 #endif /* CONFIG_H */

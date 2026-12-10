@@ -43,7 +43,7 @@ static void afficher_titre(void)
 /* Attendre une touche pour revenir au menu. */
 static void attendre_retour(void)
 {
-    ecrire(GRIS, "\n  Appuyez sur une touche pour revenir...");
+    ecrire(BLEU_CLAIR, "\n  Appuyez sur une touche pour revenir...");
 
     console_vider_clavier();
     console_attendre_touche();
@@ -67,25 +67,25 @@ void affichage_menu(int nbNiveaux)
     printf("     %s  %s  %s  Recuperez les 4 oiseaux en moins de 120 s !  %s  %s\n\n",
            SYM_OISEAU, SYM_SNOOPY, SYM_OISEAU, SYM_BALLE, SYM_OISEAU);
 
-    ecrire(JAUNE, "     1. ");
+    ecrire(MAGENTA_CLAIR, "     1. ");
     printf("Regles du jeu\n");
 
-    ecrire(JAUNE, "     2. ");
+    ecrire(MAGENTA_CLAIR, "     2. ");
     printf("Lancer un nouveau jeu a partir du niveau 1\n");
 
-    ecrire(JAUNE, "     3. ");
+    ecrire(MAGENTA_CLAIR, "     3. ");
     printf("Charger une partie\n");
 
-    ecrire(JAUNE, "     4. ");
+    ecrire(MAGENTA_CLAIR, "     4. ");
     printf("Lancer directement un niveau via son mot de passe\n");
 
-    ecrire(JAUNE, "     5. ");
+    ecrire(MAGENTA_CLAIR, "     5. ");
     printf("Scores\n");
 
-    ecrire(JAUNE, "     6. ");
+    ecrire(MAGENTA_CLAIR, "     6. ");
     printf("Quitter\n\n");
 
-    ecrire(GRIS, "     ");
+    ecrire(BLEU_CLAIR, "     ");
     printf("%d niveau(x) disponible(s) dans le dossier %s\n\n",
            nbNiveaux, DOSSIER_NIVEAUX);
 
@@ -312,7 +312,7 @@ static void afficher_etat(const Partie *p)
     console_curseur(MARGE_GAUCHE, LIGNE_MESSAGE);
 
     if (p->enPause) {
-        ecrire(JAUNE, ">>> PAUSE <<<   (appuyez sur P pour reprendre)");
+        ecrire(MAGENTA_CLAIR, ">>> PAUSE <<<   (appuyez sur P pour reprendre)");
     } else if (p->message != NULL) {
         ecrire(BLANC, p->message);
     }
@@ -352,7 +352,7 @@ static void afficher_aide(void)
     console_effacer_fin_ligne();
 
     console_curseur(MARGE_GAUCHE, LIGNE_MESSAGE + 3);
-    ecrire(GRIS,
+    ecrire(BLEU_CLAIR,
            "Fleches : bouger   Espace : casser   P : pause   S : sauver   Q : quitter");
 
     console_effacer_fin_ligne();
@@ -368,7 +368,7 @@ void affichage_plateau(const Partie *p)
     printf("     Niveau %d/%d     Mot de passe : ",
            p->numNiveau, p->nbNiveaux);
 
-    ecrire(CYAN_CLAIR, p->niv.motDePasse);
+    ecrire(JAUNE, p->niv.motDePasse);
     console_effacer_fin_ligne();
 
     afficher_grille(p);
@@ -412,17 +412,17 @@ void affichage_niveau_reussi(int numNiveau, long gain,
            SYM_OISEAU, SYM_OISEAU, SYM_OISEAU, SYM_OISEAU);
 
     printf("        Points gagnes sur ce niveau : ");
-    ecrire(JAUNE, "");
+    ecrire(MAGENTA_CLAIR, "");
     printf("%ld\n", gain);
 
     printf("        Score total                 : ");
     printf("%ld\n\n", score);
 
     printf("        Code d'acces du niveau suivant : ");
-    ecrire(CYAN_CLAIR, mdpSuivant);
+    ecrire(JAUNE, mdpSuivant);
     printf("\n\n");
 
-    ecrire(GRIS, "        Appuyez sur une touche pour lancer le niveau suivant...");
+    ecrire(BLEU_CLAIR, "        Appuyez sur une touche pour lancer le niveau suivant...");
 
     console_pause_ms(400);
     console_vider_clavier();
@@ -435,7 +435,7 @@ void affichage_fin_partie(int victoire, long score)
     console_effacer();
 
     if (victoire) {
-        console_couleur(JAUNE);
+        console_couleur(MAGENTA_CLAIR);
 
         printf("\n\n");
         printf("    __     _____ ____ _____ ___ ___ ____  _____   _ \n");
@@ -461,7 +461,7 @@ void affichage_fin_partie(int victoire, long score)
     }
 
     printf("       Score final : ");
-    console_couleur(JAUNE);
+    console_couleur(MAGENTA_CLAIR);
     printf("%ld points\n\n", score);
 
     console_couleur(COUL_TEXTE);

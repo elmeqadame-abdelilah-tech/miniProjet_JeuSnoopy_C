@@ -195,7 +195,7 @@ static int demander_sauvegarde(Partie *p)
     char nom[TAILLE_CHEMIN];
 
     affichage_message(
-        "Nom du fichier de sauvegarde (vide = annuler) : ", JAUNE
+        "Nom du fichier de sauvegarde (vide = annuler) : ", MAGENTA_CLAIR
     );
 
     console_lire_ligne(nom, sizeof nom);
@@ -251,7 +251,7 @@ static int traiter_touche(Partie *p, int touche,
     else if (touche == TOUCHE_QUITTER || touche == TOUCHE_ECHAP) {
         int rep;
 
-        affichage_message("Abandonner la partie ? (O/N)", JAUNE);
+        affichage_message("Abandonner la partie ? (O/N)", MAGENTA_CLAIR);
         rep = console_attendre_touche();
 
         if (rep == 'o' || rep == 'y') {
