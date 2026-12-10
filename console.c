@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <ctype.h>
 #include <windows.h>
 #include <conio.h>
@@ -147,6 +148,23 @@ void console_vider_clavier(void)
 {
     while (_kbhit())
         _getch();
+}
+
+/* Lire une ligne saisie par l'utilisateur. */
+void console_lire_ligne(char *buffer, int taille)
+{
+    console_vider_clavier();
+    console_curseur_visible(1);
+
+    fflush(stdout);
+
+    if (fgets(buffer, taille, stdin) == NULL) {
+        buffer[0] = '\0';
+    } else {
+        buffer[strcspn(buffer, "\r\n")] = '\0';
+    }
+
+    console_curseur_visible(0);
 }
 
 /* Attendre un certain temps. */

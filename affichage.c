@@ -1,12 +1,13 @@
 
 /* ============================================================================
- * affichage.c - Affichage du plateau et des écrans
+ * affichage.c - Affichage des menus, du plateau et des écrans
  * ==========================================================================*/
 
 #include <stdio.h>
 
 #include "affichage.h"
 #include "console.h"
+#include "scores.h"
 
 #define MARGE_GAUCHE  2
 #define LIGNE_PLATEAU 2
@@ -21,6 +22,24 @@ static void ecrire(int couleur, const char *texte)
     console_couleur(COUL_TEXTE);
 }
 
+/* Afficher le titre du jeu. */
+static void afficher_titre(void)
+{
+    console_couleur(COUL_TITRE);
+
+    printf("\n");
+    printf("   _                                         _                  \n");
+    printf("  | |    __ _   _ __ _____   ____ _ _ __   ___| |__   ___         \n");
+    printf("  | |   / _` | | '__/ _ \\ \\ / / _` | '_ \\ / __| '_ \\ / _ \\   \n");
+    printf("  | |__| (_| | | | |  __/\\ V / (_| | | | | (__| | | |  __/      \n");
+    printf("  |_____\\__,_| |_|  \\___| \\_/ \\__,_|_| |_|\\___|_| |_|\\___|  \n");
+
+    console_couleur(BLANC);
+    printf("                    ~~~  d e   S N O O P Y  ~~~\n\n");
+
+    console_couleur(COUL_TEXTE);
+}
+
 /* Attendre une touche pour revenir au menu. */
 static void attendre_retour(void)
 {
@@ -28,6 +47,127 @@ static void attendre_retour(void)
 
     console_vider_clavier();
     console_attendre_touche();
+}
+
+/* Afficher un élément de la légende. */
+static void legende(const char *sym, int couleur, const char *texte)
+{
+    printf("     ");
+    ecrire(couleur, sym);
+    printf("  %s\n", texte);
+}
+
+/* ------------------------------------------------------------ Menu */
+
+void affichage_menu(int nbNiveaux)
+{
+    console_effacer();
+    afficher_titre();
+
+    printf("     %s  %s  %s  Recuperez les 4 oiseaux en moins de 120 s !  %s  %s\n\n",
+           SYM_OISEAU, SYM_SNOOPY, SYM_OISEAU, SYM_BALLE, SYM_OISEAU);
+
+    ecrire(JAUNE, "     1. ");
+    printf("Regles du jeu\n");
+
+    ecrire(JAUNE, "     2. ");
+    printf("Lancer un nouveau jeu a partir du niveau 1\n");
+
+    ecrire(JAUNE, "     3. ");
+    printf("Lancer directement un niveau via son mot de passe\n");
+
+    ecrire(JAUNE, "     4. ");
+    printf("Scores\n");
+
+    ecrire(JAUNE, "     5. ");
+    printf("Quitter\n\n");
+
+    ecrire(GRIS, "     ");
+    printf("%d niveau(x) disponible(s) dans le dossier %s\n\n",
+           nbNiveaux, DOSSIER_NIVEAUX);
+
+    printf("     Votre choix : ");
+    fflush(stdout);
+}
+
+/* ------------------------------------------------------------ Règles */
+
+void affichage_regles(void)
+{
+    console_effacer();
+
+    ecrire(COUL_TITRE,
+           "\n  =====================  REGLES DU JEU  =====================\n\n");
+
+    printf("  Snoopy doit recuperer les 4 oiseaux du niveau en moins de 120 s.\n");
+    printf("  Une balle rebondit en diagonale sur les bords et traverse tout :\n");
+    printf("  si elle touche Snoopy, il perd une vie. Vous avez %d vies.\n",
+           VIES_INITIALES);
+    printf("  Si le temps est ecoule, vous perdez une vie et le niveau recommence.\n");
+    printf("  Score d'un niveau = temps restant (s) x %d ; les scores s'additionnent.\n\n",
+           POINTS_PAR_SECONDE);
+
+    ecrire(BLANC, "  Elements du decor :\n");
+
+    legende(SYM_SNOOPY, COUL_SNOOPY, "Snoopy (vous)");
+    legende(SYM_OISEAU, COUL_OISEAU, "Oiseau a recuperer");
+    legende(SYM_BALLE, COUL_BALLE, "Balle : a eviter absolument !");
+    legende(SYM_CASSABLE, COUL_CASSABLE,
+            "Bloc cassable : se casse avec ESPACE (devant Snoopy)");
+    legende(SYM_POUSSABLE, COUL_POUSSABLE,
+            "Bloc poussable : avance d'une case, UNE seule fois");
+    legende(SYM_FLECHE, COUL_FLECHE,
+            "Bloc fleche : pousse, il glisse jusqu'au prochain obstacle");
+    legende(SYM_PIEGE, COUL_PIEGE, "Bloc piege : le toucher est mortel !");
+    legende(SYM_INVINCIBLE, COUL_INVINCIBLE,
+            "Bloc invincible : ni cassable, ni poussable");
+
+    printf("\n");
+
+    ecrire(BLANC, "  Touches :\n");
+
+    printf("     Fleches : deplacer Snoopy (sans ENTREE)\n");
+    printf("     ESPACE  : casser le bloc devant Snoopy\n");
+    printf("     P       : pause / reprise\n");
+    printf("     Q       : abandonner et revenir au menu\n\n");
+
+    printf("  Chaque niveau dispose de 120 secondes.\n");
+    printf("  Chaque niveau a un mot de passe, donne quand le niveau precedent est fini.\n");
+
+    attendre_retour();
+}
+
+/* ------------------------------------------------------------ Scores */
+
+void affichage_scores(void)
+{
+    FILE *f;
+    char nom[TAILLE_NOM];
+    long score;
+    int numero = 1;
+
+    console_effacer();
+
+    ecrire(COUL_TITRE, "\n  =================  SCORES  =================\n\n");
+
+    f = fopen(FICHIER_SCORES, "r");
+
+    if (f == NULL) {
+        printf("     Aucun score enregistre pour le moment.\n");
+    } else {
+        while (fscanf(f, "%31s %ld", nom, &score) == 2) {
+            printf("     %2d.  %-24s %8ld points\n",
+                   numero, nom, score);
+            numero++;
+        }
+
+        fclose(f);
+
+        if (numero == 1)
+            printf("     Aucun score enregistre pour le moment.\n");
+    }
+
+    attendre_retour();
 }
 
 /* ------------------------------------------------------------ Plateau */
@@ -118,7 +258,7 @@ static void afficher_grille(const Partie *p)
     }
 }
 
-/* Afficher les vies, le temps et les oiseaux. */
+/* Afficher les vies, le score, le temps et les oiseaux. */
 static void afficher_statistiques(const Partie *p)
 {
     const Niveau *n = &p->niv;
@@ -135,7 +275,7 @@ static void afficher_statistiques(const Partie *p)
 
     console_couleur(COUL_TEXTE);
 
-    printf("  Temps : ");
+    printf("  Score : %ld   Temps : ", p->score);
 
     console_couleur(BLANC);
     printf("%3ld s", secondes);
@@ -206,7 +346,10 @@ void affichage_plateau(const Partie *p)
 
     ecrire(COUL_TITRE, "  LA REVANCHE DE SNOOPY");
 
-    printf("     Niveau %d/%d", p->numNiveau, p->nbNiveaux);
+    printf("     Niveau %d/%d     Mot de passe : ",
+           p->numNiveau, p->nbNiveaux);
+
+    ecrire(CYAN_CLAIR, p->niv.motDePasse);
     console_effacer_fin_ligne();
 
     afficher_grille(p);
@@ -231,8 +374,44 @@ void affichage_message(const char *texte, int couleur)
 
 /* ------------------------------------------------------------ Écrans de fin */
 
+/* Afficher la réussite d'un niveau. */
+void affichage_niveau_reussi(int numNiveau, long gain,
+                             long score, const char *mdpSuivant)
+{
+    console_effacer();
+
+    ecrire(VERT_CLAIR,
+           "\n\n     *************************************************\n");
+
+    printf("     *          NIVEAU %2d TERMINE  -  BRAVO !         *\n",
+           numNiveau);
+
+    ecrire(VERT_CLAIR,
+           "     *************************************************\n\n");
+
+    printf("        %s  %s  %s  %s   Les 4 oiseaux sont sauves !\n\n",
+           SYM_OISEAU, SYM_OISEAU, SYM_OISEAU, SYM_OISEAU);
+
+    printf("        Points gagnes sur ce niveau : ");
+    ecrire(JAUNE, "");
+    printf("%ld\n", gain);
+
+    printf("        Score total                 : ");
+    printf("%ld\n\n", score);
+
+    printf("        Code d'acces du niveau suivant : ");
+    ecrire(CYAN_CLAIR, mdpSuivant);
+    printf("\n\n");
+
+    ecrire(GRIS, "        Appuyez sur une touche pour lancer le niveau suivant...");
+
+    console_pause_ms(400);
+    console_vider_clavier();
+    console_attendre_touche();
+}
+
 /* Afficher l'écran de fin de partie. */
-void affichage_fin_partie(int victoire)
+void affichage_fin_partie(int victoire, long score)
 {
     console_effacer();
 
@@ -261,6 +440,10 @@ void affichage_fin_partie(int victoire)
         console_couleur(COUL_TEXTE);
         printf("       Snoopy n'a plus de vies...\n\n");
     }
+
+    printf("       Score final : ");
+    console_couleur(JAUNE);
+    printf("%ld points\n\n", score);
 
     console_couleur(COUL_TEXTE);
     fflush(stdout);

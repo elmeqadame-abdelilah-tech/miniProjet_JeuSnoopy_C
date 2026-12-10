@@ -18,6 +18,7 @@
 #define NB_OISEAUX          4       /* oiseaux à récupérer par niveau         */
 #define VIES_INITIALES      3       /* vies au début d'une partie             */
 #define TEMPS_NIVEAU_MS     120000L /* temps imparti par niveau (120 s)       */
+#define POINTS_PAR_SECONDE  100     /* S_niveau = temps restant * 100         */
 #define MAX_BALLES          1       /* nombre maximum de balles par niveau    */
 #define MAX_NIVEAUX         3       /* Nombre de niveaux du jeu */
 /* --------------------------------------------------------------- Vitesses */
@@ -28,6 +29,9 @@
 
 /* ---------------------------------------------------------------- Fichiers */
 #define DOSSIER_NIVEAUX     "niveaux/"   /* fichiers niveau1.txt, niveau2.txt */
+#define FICHIER_SCORES      "scores.txt"
+#define TAILLE_MDP          32      /* longueur max d'un mot de passe         */
+#define TAILLE_NOM          32      /* longueur max d'un nom de joueur        */
 #define TAILLE_CHEMIN       260     /* longueur max d'un nom de fichier       */
 
 /* ------------------------------------- Identifiants des éléments du décor */

@@ -21,6 +21,7 @@ void console_couleur(int couleur);
 int console_lire_touche(void);
 int console_attendre_touche(void);
 void console_vider_clavier(void);
+void console_lire_ligne(char *buffer, int taille);
 void console_pause_ms(int ms);
 unsigned long console_millis(void);
 

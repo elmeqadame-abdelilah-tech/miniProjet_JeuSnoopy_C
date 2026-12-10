@@ -1,6 +1,6 @@
 
 /* ============================================================================
- * jeu.c - Gestion du jeu : déplacements, blocs, balles, vies et chronomètre.
+ * jeu.c - Gestion du jeu, des déplacements, des niveaux et des scores.
  * ==========================================================================*/
 
 #include <stdio.h>
@@ -9,6 +9,7 @@
 #include "jeu.h"
 #include "console.h"
 #include "affichage.h"
+#include "scores.h"
 typedef enum {
     FIN_VICTOIRE,
     FIN_MORT,
@@ -314,12 +315,25 @@ static FinNiveau jouer_niveau(Partie *p)
 
 /* --------------------------------------------------------- Fin de partie */
 
-/* Afficher le résultat de la partie. */
-static void terminer_partie(int victoire)
+/* Afficher le résultat et enregistrer le score. */
+static void terminer_partie(int victoire, long score)
 {
-    affichage_fin_partie(victoire);
+    char nom[TAILLE_NOM];
+    int resultat;
 
-    printf("       Appuyez sur une touche pour quitter...");
+    affichage_fin_partie(victoire, score);
+
+    printf("       Entrez votre nom pour le tableau des scores : ");
+    console_lire_ligne(nom, sizeof nom);
+
+    resultat = scores_ajouter(nom, score);
+
+    if (resultat)
+        printf("\n       Score enregistre avec succes !\n");
+    else
+        printf("\n       Erreur lors de l'enregistrement du score.\n");
+
+    printf("\n       Appuyez sur une touche pour revenir au menu...");
     console_attendre_touche();
 }
 
@@ -340,7 +354,7 @@ static int traiter_mort(Partie *p)
     console_pause_ms(DUREE_MESSAGE_MS);
 
     if (p->vies <= 0) {
-        terminer_partie(0);
+        terminer_partie(0, p->score);
         return 1;
     }
 
@@ -352,22 +366,33 @@ static int traiter_mort(Partie *p)
     return 0;
 }
 
-/* Gérer la victoire d'un niveau (version 3 : niveaux enchaînés).
- * Retourne 1 si la partie doit s'arrêter. */
+/* Gérer la victoire d'un niveau. */
 static int traiter_victoire(Partie *p)
 {
+    char mdpSuivant[TAILLE_MDP];
+    long gain;
+
+    gain = (p->tempsRestantMs / 1000) * POINTS_PAR_SECONDE;
+    p->score += gain;
+
     affichage_plateau(p);
     affichage_message("Les 4 oiseaux sont sauves !", VERT_CLAIR);
     console_pause_ms(900);
 
     /* Dernier niveau terminé */
     if (p->numNiveau >= p->nbNiveaux) {
-        terminer_partie(1);
+        terminer_partie(1, p->score);
         return 1;
     }
 
-    affichage_message("Niveau termine ! Passage au niveau suivant...", VERT_CLAIR);
-    console_pause_ms(DUREE_MESSAGE_MS);
+    /* Lire le mot de passe du prochain niveau */
+    if (!niveau_lire_mot_de_passe(
+            p->numNiveau + 1, mdpSuivant, sizeof mdpSuivant))
+        strcpy(mdpSuivant, "?");
+
+    affichage_niveau_reussi(
+        p->numNiveau, gain, p->score, mdpSuivant
+    );
 
     /* Charger le niveau suivant */
     if (!jeu_preparer_niveau(p, p->numNiveau + 1)) {
@@ -414,6 +439,7 @@ void jeu_nouvelle_partie(int numero)
 
     p.nbNiveaux = niveau_nombre_disponibles();
     p.vies = VIES_INITIALES;
+    p.score = 0;
 
     if (!jeu_preparer_niveau(&p, numero)) {
         console_effacer();

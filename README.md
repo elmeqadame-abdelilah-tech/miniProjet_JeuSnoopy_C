@@ -1,41 +1,40 @@
-# Version 3 — Les blocs spéciaux et l'enchaînement des niveaux
+# Version 4 — Score, mots de passe, menu et tableau des scores
 
 ## Objectif
-Donner de la profondeur au gameplay : les blocs interactifs (cassable, poussable, flèche, piégé), puis 3 niveaux qui les introduisent un à un et s'enchaînent.
+Faire d'un « niveau jouable » un **jeu complet** : menu, règles, accès direct aux niveaux par mot de passe, score cumulé et classement persistant.
 
 ## Fonctionnalités ajoutées
-- **Bloc cassable** (`1`, `♠`) : détruit avec **ESPACE** (devant Snoopy).
-- **Bloc poussable** (`6`, `▬`) : poussé d'une case, **une seule fois** (il change de couleur ensuite).
-- **Bloc flèche** (`2`, `→`) : glisse jusqu'au prochain obstacle.
-- **Bloc piégé** (`3`, `♣`) : mortel.
-- **Direction de Snoopy** mémorisée (même s'il est bloqué) : c'est elle qui désigne le bloc à casser.
-- **3 niveaux** (`niveau1..3.txt`) enchaînés ; les vies sont conservées d'un niveau à l'autre ; fin « victoire » après le dernier.
-- Le titre affiche « Niveau n/3 ».
+- **Menu principal** : règles, nouvelle partie, niveau par mot de passe, scores, quitter.
+- **Mots de passe** (insensibles à la casse) lus dans la 1ʳᵉ ligne des fichiers niveau : `MOTDEPASSE SNOOPY`... Le mot de passe du niveau suivant est donné à la fin d'un niveau.
+- **Score** : `temps restant (s) × 100`, additionné de niveau en niveau.
+- Écran « niveau terminé », écran de fin avec score, saisie du nom, enregistrement dans `scores.txt`, affichage du classement.
+- `Partie.score`, mot de passe affiché dans le titre.
 
-## Changements par rapport à la V2
+## Changements par rapport à la V3
 | Fichier | Ce qui change |
 |---|---|
-| `config.h` | + ids 1, 2, 3, 6 ; couleurs/symboles associés ; `MAX_NIVEAUX` = 3 ; touche espace |
-| `niveau.*` | + `dejaPousse[][]`, `dirLig/dirCol` ; `niveau_nombre_disponibles()` ; accepte les nouveaux ids |
-| `jeu.c` | `jeu_deplacer_snoopy` = `switch` sur la case visée ; `jeu_casser_bloc` ; `traiter_victoire` enchaîne les niveaux |
-| `jeu.h` | `Partie.nbNiveaux` |
-| `affichage.c` | symboles des nouveaux blocs, légende, « Niveau n/N » |
-| `niveaux/` | niveau 1 enrichi (cassables) ; **nouveaux** niveaux 2 et 3 |
+| `niveaux/*.txt` | **format** : ajout de la ligne d'en-tête `MOTDEPASSE ...` (les 10 lignes de grille sont inchangées) |
+| `niveau.*` | `lire_entete`, `niveau_lire_mot_de_passe`, `niveau_trouver_par_mot_de_passe`, `egales_sans_casse` |
+| `console.*` | + `console_lire_ligne()` (saisie de texte) |
+| **`scores.h/.c`** (nouveaux) | `scores_ajouter()` |
+| `affichage.*` | menu, titre ASCII, règles, scores, écran « niveau réussi », fin avec score |
+| `jeu.c` | score, `terminer_partie` (nom + enregistrement), `traiter_victoire` complet |
+| `main.c` | boucle de menu (`menu_mot_de_passe`) |
 
 ## Concepts techniques et pourquoi
-- **Un `switch` par type de case visée** : chaque bloc = une règle isolée. C'est la structure d'extension du jeu (V6 y ajoute un `case`).
-- **Matrice `dejaPousse`** : la règle « une seule poussée » est un état *attaché au bloc*, qui doit suivre le bloc quand il bouge (et sera sauvegardé en V5).
-- **Boucle `while` du bloc flèche** : parcourt les cases libres jusqu'à l'obstacle.
-- **Progression pédagogique des niveaux** : N2 introduit le poussable, N3 le piégé et la flèche.
-- **Pourquoi avant le score** : il fallait plusieurs niveaux jouables avant de leur donner un score cumulé et des mots de passe (V4).
+- **Le mot de passe est une donnée du niveau** (dans son fichier) : ajouter un niveau ne demande aucune modification du code.
+- **Persistance texte** (`fopen "a"`, `fscanf`) : le plus simple pour un fichier de scores.
+- **Comparaison insensible à la casse** (`tolower`) sans dépendre d'une fonction non standard.
+- **Le menu devient le point d'entrée** : `jeu_nouvelle_partie()` rend la main au menu au lieu de quitter le programme.
+- **Entrée console en deux modes** : touches brutes pour jouer, `fgets` pour saisir du texte (curseur réaffiché temporairement).
 
 ## Exemple
-Niveau 1 : devant un `♠`, ESPACE le casse et ouvre le passage vers un oiseau. Niveau 3 : pousser un `→` le fait filer jusqu'au mur.
+Menu → `3` (mot de passe) → `woodstock` → niveau 2. Finir un niveau en ayant 100 s restantes : +10 000 points.
 
-## Limitations
-- Les niveaux s'enchaînent sans écran de transition ni mot de passe ni score.
-- Les niveaux contenant le bloc clignotant (`5`) sont **refusés** (pas encore géré).
-- Une seule balle (`MAX_BALLES` = 1).
+## Limitations connues
+- ⚠ **`scores_ajouter` n'assainit pas le nom** : un nom avec espace (« Jean Dupont ») ou vide corrompt la lecture de `scores.txt` (format `nom score` lu avec `%s %ld`). Corrigé en **V7**.
+- Pas de sauvegarde de partie. Le menu est donc numéroté 1–5 (la V5 insère « Charger une partie » en 3).
+- Seulement 3 niveaux, une seule balle.
 
 ## Compiler, exécuter, tester
 

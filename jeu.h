@@ -14,6 +14,7 @@ typedef struct {
     int numNiveau;
     int nbNiveaux;
     int vies;
+    long score;
     long tempsRestantMs;
     int enPause;
     long chronoBalleMs;

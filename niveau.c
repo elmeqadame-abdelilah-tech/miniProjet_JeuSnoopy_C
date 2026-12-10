@@ -5,6 +5,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 
 #include "niveau.h"
 
@@ -35,6 +36,42 @@ int niveau_compter_oiseaux(const Niveau *niv)
     }
 
     return total;
+}
+
+/* Lire le mot de passe au début du fichier. */
+static int lire_entete(FILE *f, char *mdp, int taille)
+{
+    char cle[64];
+    char valeur[64];
+
+    if (fscanf(f, "%63s %63s", cle, valeur) != 2)
+        return 0;
+
+    if (strcmp(cle, "MOTDEPASSE") != 0)
+        return 0;
+
+    snprintf(mdp, (size_t)taille, "%s", valeur);
+
+    return 1;
+}
+
+/* Lire le mot de passe d'un niveau. */
+int niveau_lire_mot_de_passe(int numero, char *mdp, int taille)
+{
+    char chemin[TAILLE_CHEMIN];
+    FILE *f;
+    int resultat;
+
+    niveau_nom_fichier(numero, chemin, sizeof chemin);
+
+    f = fopen(chemin, "r");
+    if (f == NULL)
+        return 0;
+
+    resultat = lire_entete(f, mdp, taille);
+
+    fclose(f);
+    return resultat;
 }
 
 /* Indiquer si cet identifiant de case est géré par cette version du jeu.
@@ -72,6 +109,12 @@ int niveau_charger(int numero, Niveau *niv)
     f = fopen(chemin, "r");
     if (f == NULL)
         return 0;
+
+    /* Lire le mot de passe */
+    if (!lire_entete(f, niv->motDePasse, TAILLE_MDP)) {
+        fclose(f);
+        return 0;
+    }
 
     /* Lire les cases de la grille */
     for (l = 0; l < LIGNES; l++) {
@@ -129,4 +172,35 @@ int niveau_charger(int numero, Niveau *niv)
 int niveau_nombre_disponibles(void)
 {
     return MAX_NIVEAUX;
+}
+
+/* Comparer deux mots de passe sans tenir compte des majuscules. */
+static int egales_sans_casse(const char *a, const char *b)
+{
+    while (*a && *b) {
+        if (tolower((unsigned char)*a) !=
+            tolower((unsigned char)*b))
+            return 0;
+
+        a++;
+        b++;
+    }
+
+    return *a == *b;
+}
+
+/* Trouver le numéro d'un niveau grâce à son mot de passe. */
+int niveau_trouver_par_mot_de_passe(const char *mdp)
+{
+    char motDePasse[TAILLE_MDP];
+    int i;
+
+    for (i = 1; i <= niveau_nombre_disponibles(); i++) {
+        if (niveau_lire_mot_de_passe(i, motDePasse,
+                                     sizeof motDePasse) &&
+            egales_sans_casse(motDePasse, mdp))
+            return i;
+    }
+
+    return 0;
 }
