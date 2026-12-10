@@ -57,6 +57,7 @@ enum {
 #define TOUCHE_SAUVER       's'
 #define TOUCHE_QUITTER      'q'
 
+
 /* --------------------------------------------- Couleurs (codes Windows) */
 enum Couleur {
     NOIR = 0, BLEU = 1, VERT = 2, CYAN = 3, ROUGE = 4, MAGENTA = 5,

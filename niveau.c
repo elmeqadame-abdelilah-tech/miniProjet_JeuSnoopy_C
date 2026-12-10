@@ -80,6 +80,7 @@ int niveau_charger(int numero, Niveau *niv)
     char chemin[TAILLE_CHEMIN];
     FILE *f;
     int l, c, valeur;
+    int nbSnoopy = 0;
 
     memset(niv, 0, sizeof *niv);
 
@@ -109,6 +110,7 @@ int niveau_charger(int numero, Niveau *niv)
             if (valeur == ID_SNOOPY) {
                 niv->snoopyLig = l;
                 niv->snoopyCol = c;
+                nbSnoopy++;
                 valeur = CASE_VIDE;
             }
 
@@ -135,6 +137,10 @@ int niveau_charger(int numero, Niveau *niv)
     }
 
     fclose(f);
+
+    /* Un niveau doit contenir exactement un Snoopy. */
+    if (nbSnoopy != 1)
+        return 0;
 
     /* Initialiser la direction de Snoopy. */
     niv->dirLig = 0;

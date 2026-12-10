@@ -143,12 +143,21 @@ static int lire_donnees(FILE *f, Partie *p)
                    &b->lig, &b->col, &b->dlig, &b->dcol) != 4)
             return 0;
 
+        if (!niveau_dans_grille(b->lig, b->col))
+            return 0;
     }
 
     if (!lire_matrice(f, "GRILLE", n->grille))
         return 0;
 
     if (!lire_matrice(f, "POUSSES", n->dejaPousse))
+        return 0;
+
+    if (p->numNiveau < 1 ||
+        p->numNiveau > MAX_NIVEAUX ||
+        p->vies < 1 ||
+        p->tempsRestantMs <= 0 ||
+        !niveau_dans_grille(n->snoopyLig, n->snoopyCol))
         return 0;
 
     return 1;
