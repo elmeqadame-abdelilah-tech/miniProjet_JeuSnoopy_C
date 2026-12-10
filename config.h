@@ -19,10 +19,11 @@
 #define VIES_INITIALES      3       /* vies au début d'une partie             */
 #define TEMPS_NIVEAU_MS     120000L /* temps imparti par niveau (120 s)       */
 #define POINTS_PAR_SECONDE  100     /* S_niveau = temps restant * 100         */
-#define MAX_BALLES          1       /* nombre maximum de balles par niveau    */
-#define MAX_NIVEAUX         3       /* Nombre de niveaux du jeu */
+#define MAX_BALLES          2       /* nombre maximum de balles par niveau    */
+#define MAX_NIVEAUX         4       /* Nombre de niveaux du jeu */
 /* --------------------------------------------------------------- Vitesses */
 #define VITESSE_BALLE_MS 300    /* ms entre deux pas de balle (si absent) */
+#define PERIODE_BLOC5_MS    2500    /* bloc disparition/apparition : bascule  */
 #define TICK_MS             15      /* pause de la boucle de jeu              */
 #define RAFRAICHISSEMENT_MS 200     /* réaffichage minimal (chrono)           */
 #define DUREE_MESSAGE_MS    1800    /* durée d'affichage d'un message         */
@@ -42,6 +43,7 @@ enum {
     BLOC_FLECHE      = 2,   /* poussé, glisse jusqu'au prochain obstacle      */
     BLOC_PIEGE       = 3,   /* tue Snoopy s'il le touche                      */
     BLOC_INVINCIBLE  = 4,   /* indestructible et immobile (mur)               */
+    BLOC_CLIGNOTANT  = 5,   /* disparaît et réapparaît régulièrement          */
     BLOC_POUSSABLE   = 6,   /* se pousse d'une case, une seule fois           */
     ID_SNOOPY        = 7,
     ID_BALLE         = 8,
@@ -70,6 +72,8 @@ enum Couleur {
 #define COUL_FLECHE         CYAN_CLAIR
 #define COUL_PIEGE          ROUGE_CLAIR
 #define COUL_INVINCIBLE     BLANC
+#define COUL_CLIGNOTANT     MAGENTA_CLAIR
+#define COUL_CLIGNO_CACHE   GRIS
 #define COUL_POUSSABLE      VERT_CLAIR
 #define COUL_POUSSE         VERT        /* bloc poussable déjà utilisé        */
 #define COUL_SNOOPY         BLANC
@@ -83,6 +87,8 @@ enum Couleur {
 #define SYM_FLECHE        "→"
 #define SYM_PIEGE         "♣"
 #define SYM_INVINCIBLE    "☼"
+#define SYM_CLIGNOTANT    "◘"
+#define SYM_CLIGNO_CACHE  "░"
 #define SYM_POUSSABLE     "▬"
 #define SYM_SNOOPY        "☺"
 #define SYM_BALLE         "♂"

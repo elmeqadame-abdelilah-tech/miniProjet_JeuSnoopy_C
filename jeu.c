@@ -19,6 +19,14 @@ typedef enum {
 } FinNiveau;
 /* --------------------------------------------------------- Fonctions de base */
 
+/* Vérifier si le bloc clignotant est visible. */
+int jeu_bloc5_visible(const Partie *p, int lig, int col)
+{
+    return p->niv.grille[lig][col] == BLOC_CLIGNOTANT &&
+           p->blocs5Visibles &&
+           !(p->niv.snoopyLig == lig && p->niv.snoopyCol == col);
+}
+
 /* Vérifier si une balle touche Snoopy. */
 int jeu_snoopy_touche(const Partie *p)
 {
@@ -69,6 +77,11 @@ int jeu_deplacer_snoopy(Partie *p, int dlig, int dcol)
         case BLOC_CASSABLE:
         case BLOC_INVINCIBLE:
             return 0;
+
+        case BLOC_CLIGNOTANT:
+            if (jeu_bloc5_visible(p, nl, nc))
+                return 0;
+            break;
 
         case BLOC_POUSSABLE:
             bl = nl + dlig;
@@ -166,6 +179,8 @@ int jeu_preparer_niveau(Partie *p, int numero)
     p->numNiveau = numero;
     p->tempsRestantMs = TEMPS_NIVEAU_MS;
     p->enPause = 0;
+    p->blocs5Visibles = 1;
+    p->chronoBloc5Ms = 0;
     p->chronoBalleMs = 0;
     p->message = NULL;
 
@@ -297,6 +312,15 @@ static int mettre_a_jour_jeu(Partie *p, long dt, int *redessiner)
         p->tempsRestantMs = 0;
         p->message = "Temps ecoule !";
         return 1;
+    }
+
+    /* Bloc clignotant */
+    p->chronoBloc5Ms += dt;
+
+    while (p->chronoBloc5Ms >= PERIODE_BLOC5_MS) {
+        p->chronoBloc5Ms -= PERIODE_BLOC5_MS;
+        p->blocs5Visibles = !p->blocs5Visibles;
+        *redessiner = 1;
     }
 
     /* Déplacement des balles */

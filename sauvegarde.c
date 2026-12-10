@@ -5,7 +5,7 @@
 #include <string.h>
 #include "sauvegarde.h"
 
-#define ENTETE_SAUVEGARDE "SNOOPY_SAUVEGARDE_V1"
+#define ENTETE_SAUVEGARDE "SNOOPY_SAUVEGARDE_V2"
 
 /* Écrire une sauvegarde. */
 int sauvegarde_ecrire(const Partie *p, const char *nomFichier)
@@ -25,6 +25,9 @@ int sauvegarde_ecrire(const Partie *p, const char *nomFichier)
 
     fprintf(f, "SNOOPY %d %d %d %d\n",
             n->snoopyLig, n->snoopyCol, n->dirLig, n->dirCol);
+
+    fprintf(f, "BLOC5 %d %ld\n",
+            p->blocs5Visibles, p->chronoBloc5Ms);
 
     fprintf(f, "BALLE %ld\n", p->chronoBalleMs);
     fprintf(f, "BALLES %d\n", n->nbBalles);
@@ -115,6 +118,11 @@ static int lire_donnees(FILE *f, Partie *p)
                &n->snoopyLig, &n->snoopyCol,
                &n->dirLig, &n->dirCol) != 5 ||
         strcmp(mot, "SNOOPY") != 0)
+        return 0;
+
+    if (fscanf(f, "%63s %d %ld", mot,
+               &p->blocs5Visibles, &p->chronoBloc5Ms) != 3 ||
+        strcmp(mot, "BLOC5") != 0)
         return 0;
 
     if (!lire_valeur(f, "BALLE", &p->chronoBalleMs))

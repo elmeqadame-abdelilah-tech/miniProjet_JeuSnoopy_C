@@ -1,35 +1,37 @@
-# Version 5 — Sauvegarde et chargement d'une partie
+# Version 6 — Blocs clignotants, deuxième balle et niveau 4
 
 ## Objectif
-Permettre d'interrompre une partie (touche **S**) et de la reprendre plus tard exactement dans le même état.
+Ajouter la dernière mécanique du jeu final (les obstacles qui disparaissent/réapparaissent) et le dernier niveau, plus difficile, avec **deux balles**.
 
 ## Fonctionnalités ajoutées
-- Touche **S** : demande un nom de fichier, écrit la sauvegarde, revient au menu (nom vide = annuler).
-- Menu **3. Charger une partie** (les options suivantes se décalent : 4 mot de passe, 5 scores, 6 quitter).
-- La sauvegarde contient : niveau, vies, score, temps restant, position/direction de Snoopy, balles, chrono de la balle, grille restante (oiseaux déjà pris, blocs cassés), blocs déjà poussés.
+- **Bloc disparition/apparition** (`5`, `◘` / `░`) : change d'état toutes les 2,5 s ; bloquant quand visible, traversable quand caché ; il ne peut pas emmurer Snoopy s'il réapparaît sous lui.
+- **Deux balles** : `MAX_BALLES` = 2 ; la 2ᵉ part dans la direction horizontale opposée.
+- **Niveau 4** (`LUCY`), `MAX_NIVEAUX` = 4 ; le niveau 1 retrouve exactement son contenu final.
+- Sauvegarde complète : l'état des blocs clignotants est enregistré.
 
-## Changements par rapport à la V4
+## Changements par rapport à la V5
 | Fichier | Ce qui change |
 |---|---|
-| **`sauvegarde.h/.c`** (nouveaux) | `sauvegarde_ecrire`, `sauvegarde_lire` ; en-tête `SNOOPY_SAUVEGARDE_V1` |
-| `jeu.c/.h` | `demander_sauvegarde`, `FIN_SAUVEGARDE`, `jeu_reprendre_partie` ; `boucle_partie` est réutilisée telle quelle |
-| `main.c` | `menu_charger()` ; renumérotation du menu |
-| `config.h`, `affichage.c` | touche `S`, aide et règles |
+| `config.h` | `PERIODE_BLOC5_MS`, `BLOC_CLIGNOTANT`, couleurs/symboles ; `MAX_BALLES` 1→2, `MAX_NIVEAUX` 3→4 |
+| `jeu.*` | `Partie.blocs5Visibles`, `chronoBloc5Ms` ; `jeu_bloc5_visible()` ; `case BLOC_CLIGNOTANT` ; mise à jour périodique |
+| `niveau.c` | direction de la balle n°k : `(k % 2 == 0) ? 1 : -1` ; plus de refus des ids (tous gérés) |
+| `sauvegarde.c` | ligne `BLOC5`, en-tête → **`SNOOPY_SAUVEGARDE_V2`** |
+| `affichage.c` | rendu `◘`/`░`, légende, règles |
+| `niveaux/niveau4.txt` | nouveau |
 
 ## Concepts techniques et pourquoi
-- **Format texte à mots-clés** (`VIES 3`, `GRILLE`...) : lisible et débogable à la main ; un en-tête de version identifie le format (il évoluera en V6).
-- **Sauvegarder l'état *courant*, pas le niveau d'origine** : on stocke la grille modifiée plutôt que de rejouer l'historique.
-- **Données dérivées recalculées** : `oiseauxRestants` est recompté à la lecture, le mot de passe est relu dans le fichier niveau → moins de données à garder cohérentes.
-- **Reprise = même boucle** : `jeu_reprendre_partie` appelle `boucle_partie` ; aucune logique de jeu dupliquée.
-- **Sauvegarde mise en pause** : pendant la saisie du nom, le temps ne s'écoule pas.
+- **Deuxième accumulateur de temps** (`chronoBloc5Ms`) : même technique que pour la balle, sans nouvelle horloge.
+- **Fonction partagée `jeu_bloc5_visible`** : utilisée par les déplacements *et* l'affichage → une seule définition de « visible ».
+- **Version de format dans l'en-tête** : les sauvegardes V1 sont **rejetées** (limitation assumée : plutôt qu'une lecture incorrecte).
+- **Constantes qui bougent** : seul `config.h` change pour passer à 2 balles, grâce à la centralisation de la V1.
 
 ## Exemple
-En jeu : `S`, nom `ma_partie.sav`. Menu `3`, `ma_partie.sav` : Snoopy reprend à sa position.
+Niveau 4 : attendre qu'un `◘` devienne `░` pour passer ; deux balles `♂` rebondissent en sens inverses.
 
 ## Limitations connues
-- ⚠ La lecture ne vérifie que la syntaxe et le nombre de balles (protection mémoire). Valeurs incohérentes (vies ≤ 0, niveau hors plage, positions hors plateau) acceptées : **corrigé en V7**.
-- Le chrono du bloc clignotant n'existe pas encore (V6).
-- Même limitation de nom dans `scores.txt` que la V4.
+- Mêmes validations manquantes de la sauvegarde et du fichier de scores qu'en V5/V4 (corrigées en V7).
+- Une sauvegarde V1 (V5 du projet) ne se charge plus.
+- Niveau sans Snoopy toujours accepté.
 
 ## Compiler, exécuter, tester
 

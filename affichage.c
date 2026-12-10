@@ -124,6 +124,8 @@ void affichage_regles(void)
     legende(SYM_PIEGE, COUL_PIEGE, "Bloc piege : le toucher est mortel !");
     legende(SYM_INVINCIBLE, COUL_INVINCIBLE,
             "Bloc invincible : ni cassable, ni poussable");
+    legende(SYM_CLIGNOTANT, COUL_CLIGNOTANT,
+            "Bloc clignotant : disparait et reapparait regulierement");
 
     printf("\n");
 
@@ -220,6 +222,16 @@ static void definir_symbole(const Partie *p, int lig, int col,
         case BLOC_INVINCIBLE:
             *sym = SYM_INVINCIBLE;
             *couleur = COUL_INVINCIBLE;
+            break;
+
+        case BLOC_CLIGNOTANT:
+            if (jeu_bloc5_visible(p, lig, col)) {
+                *sym = SYM_CLIGNOTANT;
+                *couleur = COUL_CLIGNOTANT;
+            } else {
+                *sym = SYM_CLIGNO_CACHE;
+                *couleur = COUL_CLIGNO_CACHE;
+            }
             break;
 
         case BLOC_POUSSABLE:
@@ -333,6 +345,9 @@ static void afficher_aide(void)
 
     ecrire(COUL_INVINCIBLE, SYM_INVINCIBLE);
     printf(" mur  ");
+
+    ecrire(COUL_CLIGNOTANT, SYM_CLIGNOTANT);
+    printf(" clignotant");
 
     console_effacer_fin_ligne();
 

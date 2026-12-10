@@ -74,27 +74,6 @@ int niveau_lire_mot_de_passe(int numero, char *mdp, int taille)
     return resultat;
 }
 
-/* Indiquer si cet identifiant de case est géré par cette version du jeu.
- * (Les niveaux sont ainsi refusés plutôt que mal affichés.) */
-static int identifiant_gere(int valeur)
-{
-    switch (valeur) {
-        case CASE_VIDE:
-        case BLOC_INVINCIBLE:
-        case ID_SNOOPY:
-        case ID_OISEAU:
-        case ID_BALLE:
-        case BLOC_CASSABLE:
-        case BLOC_FLECHE:
-        case BLOC_PIEGE:
-        case BLOC_POUSSABLE:
-            return 1;
-
-        default:
-            return 0;
-    }
-}
-
 /* Charger la grille et les positions de Snoopy et des balles. */
 int niveau_charger(int numero, Niveau *niv)
 {
@@ -121,7 +100,6 @@ int niveau_charger(int numero, Niveau *niv)
         for (c = 0; c < COLONNES; c++) {
 
             if (fscanf(f, "%d", &valeur) != 1 ||
-                !identifiant_gere(valeur) ||
                 valeur < 0 || valeur > 9) {
                 fclose(f);
                 return 0;
@@ -146,7 +124,7 @@ int niveau_charger(int numero, Niveau *niv)
                 b->lig = l;
                 b->col = c;
                 b->dlig = 1;
-                b->dcol = 1;
+                b->dcol = (niv->nbBalles % 2 == 0) ? 1 : -1;
 
                 niv->nbBalles++;
                 valeur = CASE_VIDE;
