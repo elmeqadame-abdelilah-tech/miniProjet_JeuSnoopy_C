@@ -1,0 +1,59 @@
+/* ============================================================================
+ *  config.h  -  La revanche de Snoopy (Projet C ING3)
+ *
+ *  Toutes les constantes du jeu sont regroupées ici afin de rendre le
+ *  programme facilement adaptable : dimensions du plateau, durée d'un niveau,
+ *  nombre de vies, vitesses, caractères et couleurs d'affichage, touches...
+ *  Modifier une valeur ici suffit : aucune autre partie du code n'a besoin
+ *  d'être touchée.
+ * ==========================================================================*/
+#ifndef CONFIG_H
+#define CONFIG_H
+
+/* ---------------------------------------------------------------- Plateau */
+#define LIGNES              10      /* nombre de lignes du plateau            */
+#define COLONNES            20      /* nombre de colonnes du plateau          */
+
+/* ------------------------------------------------------------ Règles jeu */
+#define NB_OISEAUX          4       /* oiseaux à récupérer par niveau         */
+
+/* ---------------------------------------------------------------- Fichiers */
+#define DOSSIER_NIVEAUX     "niveaux/"   /* fichiers niveau1.txt, niveau2.txt */
+#define TAILLE_CHEMIN       260     /* longueur max d'un nom de fichier       */
+
+/* ------------------------------------- Identifiants des éléments du décor */
+/* (chiffres utilisés dans les fichiers texte des niveaux)                    */
+enum {
+    CASE_VIDE        = 0,
+    BLOC_INVINCIBLE  = 4,   /* indestructible et immobile (mur)               */
+    ID_SNOOPY        = 7,
+    ID_OISEAU        = 9
+};
+
+/* --------------------------------------------------------------- Touches */
+/* Les flèches du clavier sont gérées dans console.c (TOUCHE_HAUT, ...)      */
+#define TOUCHE_QUITTER      'q'
+
+/* --------------------------------------------- Couleurs (codes Windows) */
+enum Couleur {
+    NOIR = 0, BLEU = 1, VERT = 2, CYAN = 3, ROUGE = 4, MAGENTA = 5,
+    MARRON = 6, GRIS_CLAIR = 7, GRIS = 8, BLEU_CLAIR = 9, VERT_CLAIR = 10,
+    CYAN_CLAIR = 11, ROUGE_CLAIR = 12, MAGENTA_CLAIR = 13, JAUNE = 14,
+    BLANC = 15
+};
+
+#define COUL_TEXTE          GRIS_CLAIR
+#define COUL_TITRE          JAUNE
+#define COUL_VIDE           GRIS
+#define COUL_INVINCIBLE     BLANC
+#define COUL_SNOOPY         BLANC
+#define COUL_OISEAU         JAUNE
+
+/* ------------------------------------------------ Caractères d'affichage */
+/* Caractères Unicode encodés en UTF-8 */
+#define SYM_VIDE          "·"
+#define SYM_INVINCIBLE    "☼"
+#define SYM_SNOOPY        "☺"
+#define SYM_OISEAU        "♫"
+
+#endif /* CONFIG_H */
