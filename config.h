@@ -19,6 +19,7 @@
 #define VIES_INITIALES      3       /* vies au début d'une partie             */
 #define TEMPS_NIVEAU_MS     120000L /* temps imparti par niveau (120 s)       */
 #define MAX_BALLES          1       /* nombre maximum de balles par niveau    */
+#define MAX_NIVEAUX         3       /* Nombre de niveaux du jeu */
 /* --------------------------------------------------------------- Vitesses */
 #define VITESSE_BALLE_MS 300    /* ms entre deux pas de balle (si absent) */
 #define TICK_MS             15      /* pause de la boucle de jeu              */
@@ -33,7 +34,11 @@
 /* (chiffres utilisés dans les fichiers texte des niveaux)                    */
 enum {
     CASE_VIDE        = 0,
+    BLOC_CASSABLE    = 1,   /* se casse avec la touche "casser"               */
+    BLOC_FLECHE      = 2,   /* poussé, glisse jusqu'au prochain obstacle      */
+    BLOC_PIEGE       = 3,   /* tue Snoopy s'il le touche                      */
     BLOC_INVINCIBLE  = 4,   /* indestructible et immobile (mur)               */
+    BLOC_POUSSABLE   = 6,   /* se pousse d'une case, une seule fois           */
     ID_SNOOPY        = 7,
     ID_BALLE         = 8,
     ID_OISEAU        = 9
@@ -41,6 +46,7 @@ enum {
 
 /* --------------------------------------------------------------- Touches */
 /* Les flèches du clavier sont gérées dans console.c (TOUCHE_HAUT, ...)      */
+#define TOUCHE_CASSER     ' '     /* barre espace                           */
 #define TOUCHE_PAUSE        'p'
 #define TOUCHE_QUITTER      'q'
 
@@ -55,7 +61,12 @@ enum Couleur {
 #define COUL_TEXTE          GRIS_CLAIR
 #define COUL_TITRE          JAUNE
 #define COUL_VIDE           GRIS
+#define COUL_CASSABLE       MARRON
+#define COUL_FLECHE         CYAN_CLAIR
+#define COUL_PIEGE          ROUGE_CLAIR
 #define COUL_INVINCIBLE     BLANC
+#define COUL_POUSSABLE      VERT_CLAIR
+#define COUL_POUSSE         VERT        /* bloc poussable déjà utilisé        */
 #define COUL_SNOOPY         BLANC
 #define COUL_BALLE          ROUGE_CLAIR
 #define COUL_OISEAU         JAUNE
@@ -63,7 +74,11 @@ enum Couleur {
 /* ------------------------------------------------ Caractères d'affichage */
 /* Caractères Unicode encodés en UTF-8 */
 #define SYM_VIDE          "·"
+#define SYM_CASSABLE      "♠"
+#define SYM_FLECHE        "→"
+#define SYM_PIEGE         "♣"
 #define SYM_INVINCIBLE    "☼"
+#define SYM_POUSSABLE     "▬"
 #define SYM_SNOOPY        "☺"
 #define SYM_BALLE         "♂"
 #define SYM_OISEAU        "♫"

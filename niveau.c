@@ -47,6 +47,10 @@ static int identifiant_gere(int valeur)
         case ID_SNOOPY:
         case ID_OISEAU:
         case ID_BALLE:
+        case BLOC_CASSABLE:
+        case BLOC_FLECHE:
+        case BLOC_PIEGE:
+        case BLOC_POUSSABLE:
             return 1;
 
         default:
@@ -111,8 +115,18 @@ int niveau_charger(int numero, Niveau *niv)
 
     fclose(f);
 
+    /* Initialiser la direction de Snoopy. */
+    niv->dirLig = 0;
+    niv->dirCol = 1;
+
     /* Compter les oiseaux du niveau. */
     niv->oiseauxRestants = niveau_compter_oiseaux(niv);
 
     return 1;
+}
+
+/* Retourner le nombre de niveaux disponibles. */
+int niveau_nombre_disponibles(void)
+{
+    return MAX_NIVEAUX;
 }

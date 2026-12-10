@@ -58,9 +58,30 @@ static void definir_symbole(const Partie *p, int lig, int col,
 
     /* Afficher le contenu de la case. */
     switch (n->grille[lig][col]) {
+        case BLOC_CASSABLE:
+            *sym = SYM_CASSABLE;
+            *couleur = COUL_CASSABLE;
+            break;
+
+        case BLOC_FLECHE:
+            *sym = SYM_FLECHE;
+            *couleur = COUL_FLECHE;
+            break;
+
+        case BLOC_PIEGE:
+            *sym = SYM_PIEGE;
+            *couleur = COUL_PIEGE;
+            break;
+
         case BLOC_INVINCIBLE:
             *sym = SYM_INVINCIBLE;
             *couleur = COUL_INVINCIBLE;
+            break;
+
+        case BLOC_POUSSABLE:
+            *sym = SYM_POUSSABLE;
+            *couleur = n->dejaPousse[lig][col]
+                     ? COUL_POUSSE : COUL_POUSSABLE;
             break;
 
         case ID_OISEAU:
@@ -154,13 +175,26 @@ static void afficher_aide(void)
     ecrire(COUL_BALLE, SYM_BALLE);
     printf(" balle  ");
 
+    ecrire(COUL_CASSABLE, SYM_CASSABLE);
+    printf(" cassable  ");
+
+    ecrire(COUL_POUSSABLE, SYM_POUSSABLE);
+    printf(" poussable  ");
+
+    ecrire(COUL_FLECHE, SYM_FLECHE);
+    printf(" fleche  ");
+
+    ecrire(COUL_PIEGE, SYM_PIEGE);
+    printf(" piege  ");
+
     ecrire(COUL_INVINCIBLE, SYM_INVINCIBLE);
     printf(" mur  ");
 
     console_effacer_fin_ligne();
 
     console_curseur(MARGE_GAUCHE, LIGNE_MESSAGE + 3);
-    ecrire(GRIS, "Fleches : bouger   P : pause   Q : quitter");
+    ecrire(GRIS,
+           "Fleches : bouger   Espace : casser   P : pause   Q : quitter");
 
     console_effacer_fin_ligne();
 }
@@ -172,6 +206,7 @@ void affichage_plateau(const Partie *p)
 
     ecrire(COUL_TITRE, "  LA REVANCHE DE SNOOPY");
 
+    printf("     Niveau %d/%d", p->numNiveau, p->nbNiveaux);
     console_effacer_fin_ligne();
 
     afficher_grille(p);
@@ -212,7 +247,7 @@ void affichage_fin_partie(int victoire)
         printf("       \\_/  |___\\____| |_| \\___/___|_| \\_\\_____| (_)\n\n");
 
         console_couleur(COUL_TEXTE);
-        printf("       Snoopy a sauve tous les oiseaux du niveau !\n\n");
+        printf("       Snoopy a sauve tous les oiseaux de tous les niveaux !\n\n");
     } else {
         console_couleur(ROUGE_CLAIR);
 

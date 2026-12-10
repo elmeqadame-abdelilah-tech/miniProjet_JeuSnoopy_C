@@ -12,6 +12,7 @@
 typedef struct {
     Niveau niv;
     int numNiveau;
+    int nbNiveaux;
     int vies;
     long tempsRestantMs;
     int enPause;

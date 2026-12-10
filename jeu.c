@@ -39,6 +39,10 @@ int jeu_deplacer_snoopy(Partie *p, int dlig, int dcol)
     Niveau *n = &p->niv;
     int nl = n->snoopyLig + dlig;
     int nc = n->snoopyCol + dcol;
+    int bl, bc;
+
+    n->dirLig = dlig;
+    n->dirCol = dcol;
 
     if (!niveau_dans_grille(nl, nc))
         return 0;
@@ -53,8 +57,48 @@ int jeu_deplacer_snoopy(Partie *p, int dlig, int dcol)
             n->oiseauxRestants--;
             break;
 
+        case BLOC_PIEGE:
+            n->snoopyLig = nl;
+            n->snoopyCol = nc;
+            p->message = "Snoopy a touche un bloc piege !";
+            return 1;
+
+        case BLOC_CASSABLE:
         case BLOC_INVINCIBLE:
             return 0;
+
+        case BLOC_POUSSABLE:
+            bl = nl + dlig;
+            bc = nc + dcol;
+
+            if (n->dejaPousse[nl][nc] ||
+                !niveau_dans_grille(bl, bc) ||
+                n->grille[bl][bc] != CASE_VIDE)
+                return 0;
+
+            n->grille[bl][bc] = BLOC_POUSSABLE;
+            n->dejaPousse[bl][bc] = 1;
+
+            n->grille[nl][nc] = CASE_VIDE;
+            n->dejaPousse[nl][nc] = 0;
+            break;
+
+        case BLOC_FLECHE:
+            bl = nl;
+            bc = nc;
+
+            while (niveau_dans_grille(bl + dlig, bc + dcol) &&
+                   n->grille[bl + dlig][bc + dcol] == CASE_VIDE) {
+                bl += dlig;
+                bc += dcol;
+            }
+
+            if (bl == nl && bc == nc)
+                return 0;
+
+            n->grille[nl][nc] = CASE_VIDE;
+            n->grille[bl][bc] = BLOC_FLECHE;
+            break;
 
         default:
             return 0;
@@ -69,6 +113,21 @@ int jeu_deplacer_snoopy(Partie *p, int dlig, int dcol)
     }
 
     return 0;
+}
+
+/* Casser le bloc situé devant Snoopy. */
+int jeu_casser_bloc(Partie *p)
+{
+    Niveau *n = &p->niv;
+    int lig = n->snoopyLig + n->dirLig;
+    int col = n->snoopyCol + n->dirCol;
+
+    if (!niveau_dans_grille(lig, col) ||
+        n->grille[lig][col] != BLOC_CASSABLE)
+        return 0;
+
+    n->grille[lig][col] = CASE_VIDE;
+    return 1;
 }
 
 /* Déplacer les balles et les faire rebondir sur les bords. */
@@ -153,6 +212,10 @@ static int traiter_touche(Partie *p, int touche,
                 mort = jeu_deplacer_snoopy(p, 0, 1);
                 break;
 
+            case TOUCHE_CASSER:
+                if (jeu_casser_bloc(p))
+                    p->message = "Bloc casse !";
+                break;
         }
 
         if (mort) {
@@ -289,7 +352,7 @@ static int traiter_mort(Partie *p)
     return 0;
 }
 
-/* Gérer la victoire du niveau (version 2 : un seul niveau).
+/* Gérer la victoire d'un niveau (version 3 : niveaux enchaînés).
  * Retourne 1 si la partie doit s'arrêter. */
 static int traiter_victoire(Partie *p)
 {
@@ -297,8 +360,22 @@ static int traiter_victoire(Partie *p)
     affichage_message("Les 4 oiseaux sont sauves !", VERT_CLAIR);
     console_pause_ms(900);
 
-    terminer_partie(1);
-    return 1;
+    /* Dernier niveau terminé */
+    if (p->numNiveau >= p->nbNiveaux) {
+        terminer_partie(1);
+        return 1;
+    }
+
+    affichage_message("Niveau termine ! Passage au niveau suivant...", VERT_CLAIR);
+    console_pause_ms(DUREE_MESSAGE_MS);
+
+    /* Charger le niveau suivant */
+    if (!jeu_preparer_niveau(p, p->numNiveau + 1)) {
+        affichage_erreur("niveau suivant introuvable ou invalide.");
+        return 1;
+    }
+
+    return 0;
 }
 
 /* --------------------------------------------------------- Enchaînement */
@@ -335,6 +412,7 @@ void jeu_nouvelle_partie(int numero)
 
     memset(&p, 0, sizeof p);
 
+    p.nbNiveaux = niveau_nombre_disponibles();
     p.vies = VIES_INITIALES;
 
     if (!jeu_preparer_niveau(&p, numero)) {

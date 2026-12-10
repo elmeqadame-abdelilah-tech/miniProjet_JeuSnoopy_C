@@ -1,44 +1,41 @@
-# Version 2 — Le temps réel : chronomètre, balle, vies
+# Version 3 — Les blocs spéciaux et l'enchaînement des niveaux
 
 ## Objectif
-Transformer la démonstration en vrai jeu d'action : un ennemi (la balle), une contrainte de temps (120 s), des vies et une condition de défaite.
+Donner de la profondeur au gameplay : les blocs interactifs (cassable, poussable, flèche, piégé), puis 3 niveaux qui les introduisent un à un et s'enchaînent.
 
 ## Fonctionnalités ajoutées
-- **Boucle temps réel** : le jeu avance même sans appui de touche.
-- **Chronomètre** de 120 s affiché en secondes ; temps écoulé = vie perdue.
-- **Balle** (`8` dans le fichier) qui se déplace en diagonale toutes les 300 ms, rebondit sur les bords et **traverse tous les obstacles**.
-- **3 vies** ; toucher la balle ou manquer de temps fait recommencer le niveau ; 0 vie → écran **GAME OVER**.
-- **Pause** (`P`) qui gèle chrono et balle.
-- Abandon avec confirmation (`Q`/`ÉCHAP` puis `O`/`N`).
-- Barre d'état : vies (♥), temps, oiseaux ; ligne de message ; rappel des touches.
+- **Bloc cassable** (`1`, `♠`) : détruit avec **ESPACE** (devant Snoopy).
+- **Bloc poussable** (`6`, `▬`) : poussé d'une case, **une seule fois** (il change de couleur ensuite).
+- **Bloc flèche** (`2`, `→`) : glisse jusqu'au prochain obstacle.
+- **Bloc piégé** (`3`, `♣`) : mortel.
+- **Direction de Snoopy** mémorisée (même s'il est bloqué) : c'est elle qui désigne le bloc à casser.
+- **3 niveaux** (`niveau1..3.txt`) enchaînés ; les vies sont conservées d'un niveau à l'autre ; fin « victoire » après le dernier.
+- Le titre affiche « Niveau n/3 ».
 
-## Structure (nouveautés en gras)
-`config.h` (vies, temps, vitesses), `console` (**`console_millis`**), `niveau` (**struct `Balle`**), `jeu` (**struct `Partie` étendue, machine d'états `FinNiveau`**), `affichage` (HUD, game over).
-
-## Changements par rapport à la V1
+## Changements par rapport à la V2
 | Fichier | Ce qui change |
 |---|---|
-| `console.*` | + `console_millis()` (horloge) |
-| `config.h` | + `VIES_INITIALES`, `TEMPS_NIVEAU_MS`, `VITESSE_BALLE_MS`, `TICK_MS`, `RAFRAICHISSEMENT_MS`, `MAX_BALLES`, `ID_BALLE`, `SYM_BALLE`, `SYM_COEUR`, touche `P` |
-| `niveau.*` | `Balle` ; lecture du `8` ; refus d'un niveau avec trop de balles (protège le tableau) |
-| `jeu.c` | boucle `jouer_niveau` en temps réel, `traiter_touche`, `mettre_a_jour_jeu`, `traiter_mort`, `jeu_deplacer_snoopy` devient un `int` (1 = Snoopy meurt) |
-| `affichage.*` | statistiques, état/pause, `affichage_fin_partie` (victoire / game over) |
+| `config.h` | + ids 1, 2, 3, 6 ; couleurs/symboles associés ; `MAX_NIVEAUX` = 3 ; touche espace |
+| `niveau.*` | + `dejaPousse[][]`, `dirLig/dirCol` ; `niveau_nombre_disponibles()` ; accepte les nouveaux ids |
+| `jeu.c` | `jeu_deplacer_snoopy` = `switch` sur la case visée ; `jeu_casser_bloc` ; `traiter_victoire` enchaîne les niveaux |
+| `jeu.h` | `Partie.nbNiveaux` |
+| `affichage.c` | symboles des nouveaux blocs, légende, « Niveau n/N » |
+| `niveaux/` | niveau 1 enrichi (cassables) ; **nouveaux** niveaux 2 et 3 |
 
 ## Concepts techniques et pourquoi
-- **Boucle de jeu à pas de temps** : `dt = maintenant - avant` à chaque tour ; on retire `dt` au chrono. Ainsi la vitesse du jeu ne dépend pas de la vitesse de l'ordinateur.
-- **Accumulateurs** (`chronoBalleMs`) : la balle avance quand l'accumulateur dépasse 300 ms (`while`, pour rattraper un retard éventuel).
-- **Séparer lecture des touches / mise à jour / affichage** : 3 étapes par tour, avec `TICK_MS` (15 ms) pour ne pas saturer le processeur.
-- **Affichage sans scintillement** : on ne vide plus l'écran ; on repositionne le curseur et on réécrit, avec `console_effacer_fin_ligne()`. Redessin seulement si quelque chose a changé ou toutes les 200 ms.
-- **Énumération `FinNiveau`** : la boucle de niveau *retourne* pourquoi elle s'arrête ; `boucle_partie` décide ensuite (rejouer, game over...).
-- **Pourquoi ici et pas avant** : le temps réel impose de structurer la boucle ; il fallait donc l'avoir avant d'ajouter des blocs animés (V6).
+- **Un `switch` par type de case visée** : chaque bloc = une règle isolée. C'est la structure d'extension du jeu (V6 y ajoute un `case`).
+- **Matrice `dejaPousse`** : la règle « une seule poussée » est un état *attaché au bloc*, qui doit suivre le bloc quand il bouge (et sera sauvegardé en V5).
+- **Boucle `while` du bloc flèche** : parcourt les cases libres jusqu'à l'obstacle.
+- **Progression pédagogique des niveaux** : N2 introduit le poussable, N3 le piégé et la flèche.
+- **Pourquoi avant le score** : il fallait plusieurs niveaux jouables avant de leur donner un score cumulé et des mots de passe (V4).
 
 ## Exemple
-Ne touchez à rien 120 s : « Temps ecoule ! Vies restantes : 2 », le niveau recommence. Trois fois de suite : GAME OVER.
+Niveau 1 : devant un `♠`, ESPACE le casse et ouvre le passage vers un oiseau. Niveau 3 : pousser un `→` le fait filer jusqu'au mur.
 
 ## Limitations
-- Toujours un seul niveau ; pas de score, de menu, de sauvegarde ; pas encore de blocs spéciaux.
-- Le niveau 1 n'a pas encore ses blocs cassables (remplacés par des cases vides).
-- Une seule balle maximum (`MAX_BALLES` = 1).
+- Les niveaux s'enchaînent sans écran de transition ni mot de passe ni score.
+- Les niveaux contenant le bloc clignotant (`5`) sont **refusés** (pas encore géré).
+- Une seule balle (`MAX_BALLES` = 1).
 
 ## Compiler, exécuter, tester
 

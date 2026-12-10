@@ -19,9 +19,13 @@ typedef struct {
 /* Informations d'un niveau. */
 typedef struct {
     int grille[LIGNES][COLONNES];
+    int dejaPousse[LIGNES][COLONNES];
 
     int snoopyLig;
     int snoopyCol;
+
+    int dirLig;
+    int dirCol;
 
     Balle balles[MAX_BALLES];
     int nbBalles;
@@ -35,6 +39,9 @@ void niveau_nom_fichier(int numero, char *chemin, int taille);
 
 /* Charger un niveau depuis son fichier texte. */
 int niveau_charger(int numero, Niveau *niv);
+
+/* Retourner le nombre de niveaux disponibles. */
+int niveau_nombre_disponibles(void);
 
 /* Vérifier une position dans la grille. */
 int niveau_dans_grille(int lig, int col);
