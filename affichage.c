@@ -37,6 +37,17 @@ static void definir_symbole(const Partie *p, int lig, int col,
                             const char **sym, int *couleur)
 {
     const Niveau *n = &p->niv;
+    int i;
+
+    /* Les balles sont affichées en priorité. */
+    for (i = 0; i < n->nbBalles; i++) {
+        if (n->balles[i].lig == lig &&
+            n->balles[i].col == col) {
+            *sym = SYM_BALLE;
+            *couleur = COUL_BALLE;
+            return;
+        }
+    }
 
     /* Snoopy est affiché au-dessus du décor. */
     if (n->snoopyLig == lig && n->snoopyCol == col) {
@@ -86,19 +97,49 @@ static void afficher_grille(const Partie *p)
     }
 }
 
-/* Afficher le nombre d'oiseaux récupérés. */
+/* Afficher les vies, le temps et les oiseaux. */
 static void afficher_statistiques(const Partie *p)
 {
     const Niveau *n = &p->niv;
+    long secondes = (p->tempsRestantMs + 999) / 1000;
+    int i;
 
     console_curseur(MARGE_GAUCHE, LIGNE_PLATEAU + LIGNES + 3);
 
-    printf("Oiseaux : ");
+    printf("Vies : ");
+    console_couleur(ROUGE_CLAIR);
+
+    for (i = 0; i < p->vies; i++)
+        printf("%s ", SYM_COEUR);
+
+    console_couleur(COUL_TEXTE);
+
+    printf("  Temps : ");
+
+    console_couleur(BLANC);
+    printf("%3ld s", secondes);
+
+    console_couleur(COUL_TEXTE);
+    printf("   Oiseaux : ");
 
     console_couleur(COUL_OISEAU);
     printf("%d/%d", NB_OISEAUX - n->oiseauxRestants, NB_OISEAUX);
 
     console_couleur(COUL_TEXTE);
+    console_effacer_fin_ligne();
+}
+
+/* Afficher le message ou l'état de pause. */
+static void afficher_etat(const Partie *p)
+{
+    console_curseur(MARGE_GAUCHE, LIGNE_MESSAGE);
+
+    if (p->enPause) {
+        ecrire(JAUNE, ">>> PAUSE <<<   (appuyez sur P pour reprendre)");
+    } else if (p->message != NULL) {
+        ecrire(BLANC, p->message);
+    }
+
     console_effacer_fin_ligne();
 }
 
@@ -110,13 +151,16 @@ static void afficher_aide(void)
     ecrire(COUL_OISEAU, SYM_OISEAU);
     printf(" oiseau  ");
 
+    ecrire(COUL_BALLE, SYM_BALLE);
+    printf(" balle  ");
+
     ecrire(COUL_INVINCIBLE, SYM_INVINCIBLE);
     printf(" mur  ");
 
     console_effacer_fin_ligne();
 
     console_curseur(MARGE_GAUCHE, LIGNE_MESSAGE + 3);
-    ecrire(GRIS, "Fleches : bouger   Q : quitter");
+    ecrire(GRIS, "Fleches : bouger   P : pause   Q : quitter");
 
     console_effacer_fin_ligne();
 }
@@ -132,6 +176,7 @@ void affichage_plateau(const Partie *p)
 
     afficher_grille(p);
     afficher_statistiques(p);
+    afficher_etat(p);
     afficher_aide();
 
     fflush(stdout);
@@ -150,6 +195,41 @@ void affichage_message(const char *texte, int couleur)
 }
 
 /* ------------------------------------------------------------ Écrans de fin */
+
+/* Afficher l'écran de fin de partie. */
+void affichage_fin_partie(int victoire)
+{
+    console_effacer();
+
+    if (victoire) {
+        console_couleur(JAUNE);
+
+        printf("\n\n");
+        printf("    __     _____ ____ _____ ___ ___ ____  _____   _ \n");
+        printf("    \\ \\   / /_ _/ ___|_   _/ _ \\_ _|  _ \\| ____| | |\n");
+        printf("     \\ \\ / / | | |     | || | | | || |_) |  _|   | |\n");
+        printf("      \\ V /  | | |___  | || |_| | ||  _ <| |___  |_|\n");
+        printf("       \\_/  |___\\____| |_| \\___/___|_| \\_\\_____| (_)\n\n");
+
+        console_couleur(COUL_TEXTE);
+        printf("       Snoopy a sauve tous les oiseaux du niveau !\n\n");
+    } else {
+        console_couleur(ROUGE_CLAIR);
+
+        printf("\n\n");
+        printf("      ____    _    __  __ _____    _____     _______ ____  \n");
+        printf("     / ___|  / \\  |  \\/  | ____|  / _ \\ \\   / / ____|  _ \\ \n");
+        printf("    | |  _  / _ \\ | |\\/| |  _|   | | | \\ \\ / /|  _| | |_) |\n");
+        printf("    | |_| |/ ___ \\| |  | | |___  | |_| |\\ V / | |___|  _ < \n");
+        printf("     \\____/_/   \\_\\_|  |_|_____|  \\___/  \\_/  |_____|_| \\_\\\n\n");
+
+        console_couleur(COUL_TEXTE);
+        printf("       Snoopy n'a plus de vies...\n\n");
+    }
+
+    console_couleur(COUL_TEXTE);
+    fflush(stdout);
+}
 
 /* Afficher une erreur et attendre une touche. */
 void affichage_erreur(const char *texte)

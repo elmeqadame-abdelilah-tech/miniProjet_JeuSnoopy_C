@@ -12,6 +12,11 @@
 typedef struct {
     Niveau niv;
     int numNiveau;
+    int vies;
+    long tempsRestantMs;
+    int enPause;
+    long chronoBalleMs;
+    const char *message;
 } Partie;
 
 /* Fonctions accessibles depuis les autres fichiers. */

@@ -46,6 +46,7 @@ static int identifiant_gere(int valeur)
         case BLOC_INVINCIBLE:
         case ID_SNOOPY:
         case ID_OISEAU:
+        case ID_BALLE:
             return 1;
 
         default:
@@ -83,6 +84,24 @@ int niveau_charger(int numero, Niveau *niv)
             if (valeur == ID_SNOOPY) {
                 niv->snoopyLig = l;
                 niv->snoopyCol = c;
+                valeur = CASE_VIDE;
+            }
+
+            /* Position d'une balle */
+            else if (valeur == ID_BALLE) {
+                if (niv->nbBalles >= MAX_BALLES) {
+                    fclose(f);
+                    return 0;
+                }
+
+                Balle *b = &niv->balles[niv->nbBalles];
+
+                b->lig = l;
+                b->col = c;
+                b->dlig = 1;
+                b->dcol = 1;
+
+                niv->nbBalles++;
                 valeur = CASE_VIDE;
             }
 

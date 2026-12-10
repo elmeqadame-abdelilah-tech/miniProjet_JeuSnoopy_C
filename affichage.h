@@ -18,6 +18,10 @@ void affichage_plateau(const Partie *p);
  * IN : texte, couleur. */
 void affichage_message(const char *texte, int couleur);
 
+/* Ecran de fin de partie. IN : victoire (1 = niveau(x) terminé(s),
+ * 0 = Game Over). */
+void affichage_fin_partie(int victoire);
+
 /* Ecran d'erreur simple. IN : texte. Attend une touche. */
 void affichage_erreur(const char *texte);
 

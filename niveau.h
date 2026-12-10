@@ -8,12 +8,23 @@
 
 #include "config.h"
 
+/* Position et direction d'une balle. */
+typedef struct {
+    int lig;
+    int col;
+    int dlig;
+    int dcol;
+} Balle;
+
 /* Informations d'un niveau. */
 typedef struct {
     int grille[LIGNES][COLONNES];
 
     int snoopyLig;
     int snoopyCol;
+
+    Balle balles[MAX_BALLES];
+    int nbBalles;
 
     int oiseauxRestants;
 

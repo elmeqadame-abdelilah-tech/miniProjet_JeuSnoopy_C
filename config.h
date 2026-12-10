@@ -16,6 +16,14 @@
 
 /* ------------------------------------------------------------ Règles jeu */
 #define NB_OISEAUX          4       /* oiseaux à récupérer par niveau         */
+#define VIES_INITIALES      3       /* vies au début d'une partie             */
+#define TEMPS_NIVEAU_MS     120000L /* temps imparti par niveau (120 s)       */
+#define MAX_BALLES          1       /* nombre maximum de balles par niveau    */
+/* --------------------------------------------------------------- Vitesses */
+#define VITESSE_BALLE_MS 300    /* ms entre deux pas de balle (si absent) */
+#define TICK_MS             15      /* pause de la boucle de jeu              */
+#define RAFRAICHISSEMENT_MS 200     /* réaffichage minimal (chrono)           */
+#define DUREE_MESSAGE_MS    1800    /* durée d'affichage d'un message         */
 
 /* ---------------------------------------------------------------- Fichiers */
 #define DOSSIER_NIVEAUX     "niveaux/"   /* fichiers niveau1.txt, niveau2.txt */
@@ -27,11 +35,13 @@ enum {
     CASE_VIDE        = 0,
     BLOC_INVINCIBLE  = 4,   /* indestructible et immobile (mur)               */
     ID_SNOOPY        = 7,
+    ID_BALLE         = 8,
     ID_OISEAU        = 9
 };
 
 /* --------------------------------------------------------------- Touches */
 /* Les flèches du clavier sont gérées dans console.c (TOUCHE_HAUT, ...)      */
+#define TOUCHE_PAUSE        'p'
 #define TOUCHE_QUITTER      'q'
 
 /* --------------------------------------------- Couleurs (codes Windows) */
@@ -47,6 +57,7 @@ enum Couleur {
 #define COUL_VIDE           GRIS
 #define COUL_INVINCIBLE     BLANC
 #define COUL_SNOOPY         BLANC
+#define COUL_BALLE          ROUGE_CLAIR
 #define COUL_OISEAU         JAUNE
 
 /* ------------------------------------------------ Caractères d'affichage */
@@ -54,6 +65,8 @@ enum Couleur {
 #define SYM_VIDE          "·"
 #define SYM_INVINCIBLE    "☼"
 #define SYM_SNOOPY        "☺"
+#define SYM_BALLE         "♂"
 #define SYM_OISEAU        "♫"
+#define SYM_COEUR         "♥"
 
 #endif /* CONFIG_H */

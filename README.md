@@ -1,47 +1,44 @@
-# Version 1 — Le socle : un plateau, Snoopy, des oiseaux
+# Version 2 — Le temps réel : chronomètre, balle, vies
 
 ## Objectif
-Obtenir la plus petite chose *jouable* : afficher un plateau 10×20 lu dans un fichier, déplacer Snoopy avec les flèches, ramasser les 4 oiseaux. C'est le « squelette » sur lequel tout le reste va se greffer.
+Transformer la démonstration en vrai jeu d'action : un ennemi (la balle), une contrainte de temps (120 s), des vies et une condition de défaite.
 
-## Fonctionnalités disponibles
-- Chargement d'un niveau depuis `niveaux/niveau1.txt` (grille de 10×20 chiffres).
-- Affichage coloré du plateau (symboles UTF-8) et du nombre d'oiseaux récupérés.
-- Déplacement avec les flèches, **sans appuyer sur ENTRÉE**.
-- Murs invincibles (`4`) et bords du plateau qui bloquent Snoopy.
-- Victoire quand les 4 oiseaux sont ramassés ; `Q` ou `ÉCHAP` pour quitter.
-- Jeu **au tour par tour** : l'écran n'est redessiné qu'après une touche.
+## Fonctionnalités ajoutées
+- **Boucle temps réel** : le jeu avance même sans appui de touche.
+- **Chronomètre** de 120 s affiché en secondes ; temps écoulé = vie perdue.
+- **Balle** (`8` dans le fichier) qui se déplace en diagonale toutes les 300 ms, rebondit sur les bords et **traverse tous les obstacles**.
+- **3 vies** ; toucher la balle ou manquer de temps fait recommencer le niveau ; 0 vie → écran **GAME OVER**.
+- **Pause** (`P`) qui gèle chrono et balle.
+- Abandon avec confirmation (`Q`/`ÉCHAP` puis `O`/`N`).
+- Barre d'état : vies (♥), temps, oiseaux ; ligne de message ; rappel des touches.
 
-## Structure
-```
-code_source_complet/
-├── config.h      constantes (dimensions, identifiants de cases, touches, couleurs, symboles)
-├── console.h/.c  couche Windows : couleur, curseur, lecture d'une touche
-├── niveau.h/.c   structure Niveau + chargement du fichier
-├── jeu.h/.c      structure Partie, déplacement de Snoopy, boucle de jeu
-├── affichage.h/.c plateau, messages, erreur
-├── main.c        point d'entrée
-├── Makefile, snoopy.cbp
-└── niveaux/niveau1.txt
-```
+## Structure (nouveautés en gras)
+`config.h` (vies, temps, vitesses), `console` (**`console_millis`**), `niveau` (**struct `Balle`**), `jeu` (**struct `Partie` étendue, machine d'états `FinNiveau`**), `affichage` (HUD, game over).
 
-## Changements par rapport à la version précédente
-Première version : tout est nouveau.
+## Changements par rapport à la V1
+| Fichier | Ce qui change |
+|---|---|
+| `console.*` | + `console_millis()` (horloge) |
+| `config.h` | + `VIES_INITIALES`, `TEMPS_NIVEAU_MS`, `VITESSE_BALLE_MS`, `TICK_MS`, `RAFRAICHISSEMENT_MS`, `MAX_BALLES`, `ID_BALLE`, `SYM_BALLE`, `SYM_COEUR`, touche `P` |
+| `niveau.*` | `Balle` ; lecture du `8` ; refus d'un niveau avec trop de balles (protège le tableau) |
+| `jeu.c` | boucle `jouer_niveau` en temps réel, `traiter_touche`, `mettre_a_jour_jeu`, `traiter_mort`, `jeu_deplacer_snoopy` devient un `int` (1 = Snoopy meurt) |
+| `affichage.*` | statistiques, état/pause, `affichage_fin_partie` (victoire / game over) |
 
 ## Concepts techniques et pourquoi
-- **Découpage en modules dès le départ** : `console` isole *tout* ce qui est spécifique à Windows. Le reste du code n'appelle que `console_*()`. C'est ce qui permet, plus tard, de tester sur Linux en remplaçant seulement ce module.
-- **`config.h`** : une constante change à un seul endroit (`LIGNES`, `COLONNES`, symboles...).
-- **Identifiants de cases = chiffres du fichier** (`0` vide, `4` mur, `7` Snoopy, `9` oiseau). Le format de fichier est fixé ici et **ne changera plus** : les versions suivantes ajoutent des chiffres, jamais de rupture.
-- **Snoopy et balles ne sont pas dans la grille** : le chargeur lit le `7`, mémorise sa position, puis remet une case vide. Snoopy est dessiné « par-dessus » le décor.
-- **Lecture non bloquante** : `console_lire_touche()` rend `TOUCHE_AUCUNE` s'il n'y a pas de touche (préparation du temps réel), mais ici la boucle utilise `console_attendre_touche()`.
-- **Rejet des niveaux non gérés** : le chargeur refuse les chiffres que cette version ne sait pas jouer (`identifiant_gere`), plutôt que de les afficher n'importe comment.
+- **Boucle de jeu à pas de temps** : `dt = maintenant - avant` à chaque tour ; on retire `dt` au chrono. Ainsi la vitesse du jeu ne dépend pas de la vitesse de l'ordinateur.
+- **Accumulateurs** (`chronoBalleMs`) : la balle avance quand l'accumulateur dépasse 300 ms (`while`, pour rattraper un retard éventuel).
+- **Séparer lecture des touches / mise à jour / affichage** : 3 étapes par tour, avec `TICK_MS` (15 ms) pour ne pas saturer le processeur.
+- **Affichage sans scintillement** : on ne vide plus l'écran ; on repositionne le curseur et on réécrit, avec `console_effacer_fin_ligne()`. Redessin seulement si quelque chose a changé ou toutes les 200 ms.
+- **Énumération `FinNiveau`** : la boucle de niveau *retourne* pourquoi elle s'arrête ; `boucle_partie` décide ensuite (rejouer, game over...).
+- **Pourquoi ici et pas avant** : le temps réel impose de structurer la boucle ; il fallait donc l'avoir avant d'ajouter des blocs animés (V6).
 
 ## Exemple
-Au lancement : Snoopy (`☺`) au centre, 4 oiseaux (`♫`) dans les coins. ← ↑ → ↓ pour bouger ; en prenant le dernier oiseau, « Bravo ! ... » s'affiche.
+Ne touchez à rien 120 s : « Temps ecoule ! Vies restantes : 2 », le niveau recommence. Trois fois de suite : GAME OVER.
 
-## Limitations (connues, documentées)
-- Pas de chronomètre, pas d'ennemi, pas de vies, pas de score, pas de menu : tout vient dans les versions suivantes.
-- Un seul niveau ; le niveau 1 de cette version est une **simplification** du niveau final (sans balle ni bloc cassable, qui n'existent pas encore).
-- Un fichier niveau sans `7` est accepté (Snoopy en (0,0)) ; corrigé en V7.
+## Limitations
+- Toujours un seul niveau ; pas de score, de menu, de sauvegarde ; pas encore de blocs spéciaux.
+- Le niveau 1 n'a pas encore ses blocs cassables (remplacés par des cases vides).
+- Une seule balle maximum (`MAX_BALLES` = 1).
 
 ## Compiler, exécuter, tester
 

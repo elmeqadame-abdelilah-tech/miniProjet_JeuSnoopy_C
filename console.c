@@ -155,6 +155,12 @@ void console_pause_ms(int ms)
     Sleep((DWORD)ms);
 }
 
+/* Obtenir le temps écoulé en millisecondes. */
+unsigned long console_millis(void)
+{
+    return (unsigned long)GetTickCount();
+}
+
 /* Attendre qu'une touche soit pressée. */
 int console_attendre_touche(void)
 {
